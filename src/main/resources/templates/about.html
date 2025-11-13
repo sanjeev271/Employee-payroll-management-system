@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Employee Payroll System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Navbar Styles */
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-menu a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s ease;
+            padding: 8px 16px;
+            border-radius: 6px;
+        }
+
+        .nav-menu a:hover {
+            opacity: 0.8;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* About Section */
+        .about-section {
+            max-width: 1000px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+
+        .about-header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding-top: 40px;
+        }
+
+        .about-header h1 {
+            font-size: 42px;
+            color: #333;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .about-header p {
+            font-size: 20px;
+            color: #666;
+        }
+
+        .about-content {
+            background: white;
+            padding: 50px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+        }
+
+        .about-content h2 {
+            font-size: 28px;
+            color: #667eea;
+            margin-bottom: 20px;
+            margin-top: 30px;
+        }
+
+        .about-content h2:first-child {
+            margin-top: 0;
+        }
+
+        .about-content p {
+            font-size: 16px;
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .about-content ul {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+
+        .about-content li {
+            font-size: 16px;
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-left: 4px solid #667eea;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+
+        .highlight-box p {
+            margin: 0;
+            font-weight: 500;
+            color: #333;
+        }
+
+        /* Footer */
+        .footer {
+            background: #2c3e50;
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            margin-top: 60px;
+        }
+
+        .footer p {
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                gap: 15px;
+            }
+
+            .nav-menu a {
+                padding: 6px 12px;
+                font-size: 14px;
+            }
+
+            .about-header h1 {
+                font-size: 32px;
+            }
+
+            .about-content {
+                padding: 30px 20px;
+            }
+
+            .about-content h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">Employee Payroll</a>
+            <ul class="nav-menu">
+                <li><a href="/">Home</a></li>
+                <li><a href="/about" class="active">About</a></li>
+                <li><a href="/login">Login</a></li>
+                <li><a href="/signup">Sign Up</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- About Section -->
+    <section class="about-section">
+        <div class="about-header">
+            <h1>About Employee Payroll System</h1>
+            <p>Streamlining payroll management for modern organizations</p>
+        </div>
+
+        <div class="about-content">
+            <h2>Our Mission</h2>
+            <p>
+                The Employee Payroll System is designed to simplify and automate payroll management processes 
+                for organizations of all sizes. Our goal is to provide a comprehensive, secure, and user-friendly 
+                solution that empowers both administrators and employees to manage payroll information efficiently.
+            </p>
+
+            <div class="highlight-box">
+                <p>
+                    We believe in making complex payroll processes simple, transparent, and accessible to everyone.
+                </p>
+            </div>
+
+            <h2>Key Features</h2>
+            <ul>
+                <li><strong>Employee Management:</strong> Comprehensive employee database with easy-to-use interface for managing employee records.</li>
+                <li><strong>Payroll Generation:</strong> Automated payroll calculation with support for basic salary, allowances, and deductions.</li>
+                <li><strong>QR Code Integration:</strong> Generate QR codes for payroll slips, enabling quick access to salary information.</li>
+                <li><strong>Role-Based Access:</strong> Separate dashboards for administrators and employees with appropriate access controls.</li>
+                <li><strong>Secure Authentication:</strong> Robust security measures to protect sensitive payroll data.</li>
+                <li><strong>Salary Viewing:</strong> Employees can view their detailed salary breakdowns and payroll history.</li>
+            </ul>
+
+            <h2>For Administrators</h2>
+            <p>
+                Administrators have full control over the system, including the ability to:
+            </p>
+            <ul>
+                <li>Manage employee records and information</li>
+                <li>Generate payroll for employees</li>
+                <li>View comprehensive employee and payroll reports</li>
+                <li>Monitor system activity and access controls</li>
+            </ul>
+
+            <h2>For Employees</h2>
+            <p>
+                Employees can access their personal payroll information through an intuitive dashboard, including:
+            </p>
+            <ul>
+                <li>View personal profile and information</li>
+                <li>Access salary details and payroll slips</li>
+                <li>Generate QR codes for easy payroll access</li>
+                <li>Update profile information</li>
+            </ul>
+
+            <h2>Technology Stack</h2>
+            <p>
+                This system is built using modern technologies including Spring Boot for the backend, 
+                Thymeleaf for server-side rendering, and Spring Security for authentication and authorization. 
+                The system is designed with scalability, security, and user experience in mind.
+            </p>
+
+            <div class="highlight-box">
+                <p>
+                    Ready to get started? <a href="/signup" style="color: #667eea; text-decoration: none; font-weight: 600;">Sign up</a> for an account or 
+                    <a href="/login" style="color: #667eea; text-decoration: none; font-weight: 600;">log in</a> to access your dashboard.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 Employee Payroll System. All rights reserved.</p>
+    </footer>
+</body>
+</html>
+

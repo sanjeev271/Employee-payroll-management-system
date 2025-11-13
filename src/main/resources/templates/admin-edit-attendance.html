@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Attendance - Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f7fa; display: flex; min-height: 100vh; }
+        
+        .sidebar { width: 260px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0; position: fixed; height: 100vh; overflow-y: auto; box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1); }
+        .sidebar-header { padding: 25px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .sidebar-header h2 { font-size: 22px; font-weight: 600; margin-bottom: 5px; }
+        .sidebar-header p { font-size: 12px; opacity: 0.8; }
+        .sidebar-menu { list-style: none; padding: 20px 0; }
+        .sidebar-menu li { margin-bottom: 5px; }
+        .sidebar-menu > li > a { display: block; padding: 12px 20px; color: white; text-decoration: none; transition: background-color 0.3s; font-weight: 500; }
+        .sidebar-menu > li > a:hover { background-color: rgba(255, 255, 255, 0.1); }
+        .sidebar-submenu { list-style: none; background-color: rgba(0, 0, 0, 0.1); padding-left: 0; max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+        .sidebar-submenu.active { max-height: 300px; }
+        .menu-toggle { cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .menu-toggle::after { content: '▼'; font-size: 10px; transition: transform 0.3s; }
+        .menu-toggle.active::after { transform: rotate(180deg); }
+        .sidebar-submenu li a { display: block; padding: 10px 20px 10px 40px; color: rgba(255, 255, 255, 0.9); text-decoration: none; font-size: 14px; transition: background-color 0.3s; }
+        .sidebar-submenu li a:hover { background-color: rgba(255, 255, 255, 0.1); }
+        .logout-btn { position: absolute; bottom: 20px; left: 20px; right: 20px; padding: 12px; background-color: rgba(255, 255, 255, 0.2); color: white; text-decoration: none; border-radius: 6px; text-align: center; font-weight: 600; transition: background-color 0.3s; }
+        .logout-btn:hover { background-color: rgba(255, 255, 255, 0.3); }
+        
+        .main-content { margin-left: 260px; flex: 1; padding: 30px; }
+        .content-header { margin-bottom: 30px; }
+        .content-header h1 { font-size: 32px; color: #333; margin-bottom: 10px; }
+        
+        .card { background: white; border-radius: 10px; padding: 25px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: 600; color: #555; margin-bottom: 8px; font-size: 14px; }
+        .form-group input, .form-group select { width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px; transition: border-color 0.3s; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #667eea; }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; width: 100%; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); }
+        .error-message { background-color: #fee; color: #c33; padding: 12px; border-radius: 6px; margin-bottom: 20px; border-left: 4px solid #c33; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header"><h2>Admin Panel</h2><p>Dashboard</p></div>
+        <ul class="sidebar-menu">
+            <li><a href="/admin/dashboard">Dashboard</a></li>
+            <li>
+                <a href="#" class="menu-toggle" onclick="toggleMenu(event, this)">Employees</a>
+                <ul class="sidebar-submenu">
+                    <li><a href="/admin/employees">View Employees</a></li>
+                    <li><a href="/admin/add-employee-page">Add Employee</a></li>
+                </ul>
+            </li>
+            <li>
+                <a href="#" class="menu-toggle" onclick="toggleMenu(event, this)">Attendance</a>
+                <ul class="sidebar-submenu active">
+                    <li><a href="/admin/attendance/mark">Mark Attendance</a></li>
+                    <li><a href="/admin/attendance/view">View Attendance</a></li>
+                </ul>
+            </li>
+            <li>
+                <a href="/admin/wages/calculate">Calculate Wages</a>
+            </li>
+        </ul>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+    
+    <div class="main-content">
+        <div class="content-header">
+            <h1>Edit Attendance</h1>
+        </div>
+        
+        <div class="card">
+            <div class="error-message" th:if="${error}" th:text="${error}"></div>
+            
+            <form th:action="@{'/admin/attendance/update/' + ${attendance.id}}" method="post">
+                <div class="form-group">
+                    <label>Employee</label>
+                    <input type="text" th:value="${attendance.employee.name + ' (ID: ' + attendance.employee.id + ')'}" disabled style="background-color: #f5f5f5;">
+                </div>
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" name="date" th:value="${#temporals.format(attendance.date, 'yyyy-MM-dd')}" required>
+                </div>
+                <div class="form-group">
+                    <label for="checkIn">Check In Time</label>
+                    <input type="time" id="checkIn" name="checkIn" th:value="${attendance.checkIn != null ? #temporals.format(attendance.checkIn, 'HH:mm') : ''}">
+                </div>
+                <div class="form-group">
+                    <label for="checkOut">Check Out Time</label>
+                    <input type="time" id="checkOut" name="checkOut" th:value="${attendance.checkOut != null ? #temporals.format(attendance.checkOut, 'HH:mm') : ''}">
+                </div>
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <select id="status" name="status">
+                        <option value="PRESENT" th:selected="${attendance.status == 'PRESENT'}">Present</option>
+                        <option value="ABSENT" th:selected="${attendance.status == 'ABSENT'}">Absent</option>
+                        <option value="LATE" th:selected="${attendance.status == 'LATE'}">Late</option>
+                        <option value="HALF_DAY" th:selected="${attendance.status == 'HALF_DAY'}">Half Day</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="remarks">Remarks</label>
+                    <input type="text" id="remarks" name="remarks" th:value="${attendance.remarks != null ? attendance.remarks : ''}" placeholder="Optional remarks">
+                </div>
+                <button type="submit" class="btn-primary">Update Attendance</button>
+            </form>
+        </div>
+    </div>
+    <script>
+        function toggleMenu(event, element) {
+            event.preventDefault();
+            const submenu = element.nextElementSibling;
+            if (submenu) {
+                element.classList.toggle('active');
+                submenu.classList.toggle('active');
+            }
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname;
+            // Since edit page is under attendance/view, highlight view attendance
+            if (currentPath.includes('/attendance/edit')) {
+                document.querySelectorAll('.sidebar-menu a').forEach(link => {
+                    const linkPath = link.getAttribute('href');
+                    if (linkPath === '/admin/attendance/view') {
+                        link.classList.add('active');
+                        const parentToggle = link.closest('.sidebar-submenu')?.previousElementSibling;
+                        if (parentToggle && parentToggle.classList.contains('menu-toggle')) {
+                            parentToggle.classList.add('active');
+                            link.closest('.sidebar-submenu').classList.add('active');
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+

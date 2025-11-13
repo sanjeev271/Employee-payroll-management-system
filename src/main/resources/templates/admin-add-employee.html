@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Employee - Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f7fa; display: flex; min-height: 100vh; }
+        
+        .sidebar { width: 260px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0; position: fixed; height: 100vh; overflow-y: auto; box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1); }
+        .sidebar-header { padding: 25px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); text-align: center; }
+        .admin-photo-container { margin-bottom: 15px; }
+        .admin-photo { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid white; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); margin: 0 auto; display: block; background: rgba(255, 255, 255, 0.2); }
+        .admin-photo-placeholder { width: 100px; height: 100px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; margin: 0 auto; border: 3px solid white; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
+        .admin-photo-placeholder span { font-size: 48px; color: white; opacity: 0.9; }
+        .admin-name { font-size: 14px; font-weight: 500; margin-top: 8px; opacity: 0.95; }
+        .sidebar-header h2 { font-size: 22px; font-weight: 600; margin-bottom: 5px; }
+        .sidebar-header p { font-size: 12px; opacity: 0.8; }
+        .sidebar-menu { list-style: none; padding: 20px 0; }
+        .sidebar-menu li { margin-bottom: 5px; }
+        .sidebar-menu > li > a { display: block; padding: 12px 20px; color: white; text-decoration: none; transition: background-color 0.3s; font-weight: 500; }
+        .sidebar-menu > li > a:hover { background-color: rgba(255, 255, 255, 0.1); }
+        .sidebar-submenu { list-style: none; background-color: rgba(0, 0, 0, 0.1); padding-left: 0; max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+        .sidebar-submenu.active { max-height: 300px; }
+        .menu-toggle { cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .menu-toggle::after { content: '▼'; font-size: 10px; transition: transform 0.3s; }
+        .menu-toggle.active::after { transform: rotate(180deg); }
+        .sidebar-submenu li a { display: block; padding: 10px 20px 10px 40px; color: rgba(255, 255, 255, 0.9); text-decoration: none; font-size: 14px; transition: background-color 0.3s; }
+        .sidebar-submenu li a:hover { background-color: rgba(255, 255, 255, 0.1); }
+        .sidebar-submenu li a.active { background-color: rgba(255, 255, 255, 0.15); }
+        .logout-btn { position: absolute; bottom: 20px; left: 20px; right: 20px; padding: 12px; background-color: rgba(255, 255, 255, 0.2); color: white; text-decoration: none; border-radius: 6px; text-align: center; font-weight: 600; transition: background-color 0.3s; }
+        .logout-btn:hover { background-color: rgba(255, 255, 255, 0.3); }
+        
+        .main-content { margin-left: 260px; flex: 1; padding: 30px; }
+        .content-header { margin-bottom: 30px; }
+        .content-header h1 { font-size: 32px; color: #333; margin-bottom: 10px; }
+        
+        .card { background: white; border-radius: 10px; padding: 25px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: 600; color: #555; margin-bottom: 8px; font-size: 14px; }
+        .form-group input { width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px; transition: border-color 0.3s; }
+        .form-group input:focus { outline: none; border-color: #667eea; }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; width: 100%; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); }
+        .error-message { background-color: #fee; color: #c33; padding: 12px; border-radius: 6px; margin-bottom: 20px; border-left: 4px solid #c33; }
+        .success-message { background-color: #d4edda; color: #155724; padding: 12px; border-radius: 6px; margin-bottom: 20px; border-left: 4px solid #28a745; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <!-- Admin Photo -->
+            <div class="admin-photo-container">
+                <img th:if="${admin != null and admin.imagePath != null and !admin.imagePath.isEmpty()}" 
+                     th:src="@{'/employee-images/' + ${admin.imagePath}}" 
+                     alt="Admin Photo" 
+                     class="admin-photo">
+                <div th:unless="${admin != null and admin.imagePath != null and !admin.imagePath.isEmpty()}" 
+                     class="admin-photo-placeholder">
+                    <span>👤</span>
+                </div>
+            </div>
+            <div class="admin-name" th:if="${admin != null and admin.username != null}" th:text="${admin.username}">Admin</div>
+            <h2>Admin Panel</h2>
+            <p>Dashboard</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="/admin/dashboard">Dashboard</a></li>
+            <li>
+                <a href="#" class="menu-toggle" onclick="toggleMenu(event, this)">Employees</a>
+                <ul class="sidebar-submenu active">
+                    <li><a href="/admin/employees">View Employees</a></li>
+                    <li><a href="/admin/add-employee-page" class="active">Add Employee</a></li>
+                </ul>
+            </li>
+            <li>
+                <a href="#" class="menu-toggle" onclick="toggleMenu(event, this)">Attendance</a>
+                <ul class="sidebar-submenu">
+                    <li><a href="/admin/attendance/mark">Mark Attendance</a></li>
+                    <li><a href="/admin/attendance/view">View Attendance</a></li>
+                </ul>
+            </li>
+            <li>
+                <a href="/admin/wages/calculate">Calculate Wages</a>
+            </li>
+        </ul>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+    
+    <div class="main-content">
+        <div class="content-header">
+            <h1>Add Employee</h1>
+        </div>
+        
+        <div class="card">
+            <div class="success-message" th:if="${successMessage}" th:text="${successMessage}"></div>
+            <div class="error-message" th:if="${error}" th:text="${error}"></div>
+            
+            <form action="/admin/add-employee" method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="name">Employee Name</label>
+                    <input type="text" id="name" name="name" placeholder="Enter employee name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="Enter employee email" required>
+                </div>
+                <div class="form-group">
+                    <label for="department">Department</label>
+                    <input type="text" id="department" name="department" placeholder="Enter department">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Set employee password" required>
+                </div>
+                <div class="form-group">
+                    <label for="baseSalary">Base Salary</label>
+                    <input type="number" id="baseSalary" name="baseSalary" step="0.01" min="0" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="allowance">Allowances</label>
+                    <input type="number" id="allowance" name="allowance" step="0.01" min="0" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="baseSalary">Tax</label>
+                    <div style="background: #f0f0f0; padding: 12px; border-radius: 6px; margin-top: 5px;">
+                        <strong style="color: #667eea;">Tax: 18% of Base Salary</strong>
+                        <small style="display: block; color: #666; margin-top: 5px; font-size: 12px;">
+                            Tax will be automatically calculated as 18% of the base salary for all employees.
+                        </small>
+                        <div id="taxPreview" style="margin-top: 8px; font-weight: 600; color: #e65100;"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="image">Employee Photo</label>
+                    <input type="file" id="image" name="image" accept="image/*">
+                    <small style="display: block; margin-top: 5px; color: #666; font-size: 12px;">Optional: Upload employee photo (Max 10MB)</small>
+                </div>
+                <button type="submit" class="btn-primary">Create Employee</button>
+            </form>
+        </div>
+    </div>
+    <script>
+        function toggleMenu(event, element) {
+            event.preventDefault();
+            const submenu = element.nextElementSibling;
+            if (submenu) {
+                element.classList.toggle('active');
+                submenu.classList.toggle('active');
+            }
+        }
+        
+        // Calculate tax preview (18% of base salary)
+        document.getElementById('baseSalary').addEventListener('input', function() {
+            const baseSalary = parseFloat(this.value) || 0;
+            const taxAmount = baseSalary * 0.18;
+            const taxPreview = document.getElementById('taxPreview');
+            if (baseSalary > 0) {
+                taxPreview.textContent = 'Tax Amount: $' + taxAmount.toFixed(2) + ' (18% of $' + baseSalary.toFixed(2) + ')';
+            } else {
+                taxPreview.textContent = '';
+            }
+        });
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname;
+            document.querySelectorAll('.sidebar-menu a').forEach(link => {
+                const linkPath = link.getAttribute('href');
+                if (linkPath && linkPath !== '#' && currentPath.startsWith(linkPath)) {
+                    link.classList.add('active');
+                    const parentToggle = link.closest('.sidebar-submenu')?.previousElementSibling;
+                    if (parentToggle && parentToggle.classList.contains('menu-toggle')) {
+                        parentToggle.classList.add('active');
+                        link.closest('.sidebar-submenu').classList.add('active');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+

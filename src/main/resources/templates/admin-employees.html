@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Employees - Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f7fa; display: flex; min-height: 100vh; }
+        
+        .sidebar { width: 260px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0; position: fixed; height: 100vh; overflow-y: auto; box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1); }
+        .sidebar-header { padding: 25px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); text-align: center; }
+        .admin-photo-container { margin-bottom: 15px; }
+        .admin-photo { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid white; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); margin: 0 auto; display: block; background: rgba(255, 255, 255, 0.2); }
+        .admin-photo-placeholder { width: 100px; height: 100px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; margin: 0 auto; border: 3px solid white; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
+        .admin-photo-placeholder span { font-size: 48px; color: white; opacity: 0.9; }
+        .admin-name { font-size: 14px; font-weight: 500; margin-top: 8px; opacity: 0.95; }
+        .sidebar-header h2 { font-size: 22px; font-weight: 600; margin-bottom: 5px; }
+        .sidebar-header p { font-size: 12px; opacity: 0.8; }
+        .sidebar-menu { list-style: none; padding: 20px 0; }
+        .sidebar-menu li { margin-bottom: 5px; }
+        .sidebar-menu > li > a { display: block; padding: 12px 20px; color: white; text-decoration: none; transition: background-color 0.3s; font-weight: 500; }
+        .sidebar-menu > li > a:hover { background-color: rgba(255, 255, 255, 0.1); }
+        .sidebar-menu > li > a.active { background-color: rgba(255, 255, 255, 0.2); border-left: 4px solid white; }
+        .sidebar-submenu { list-style: none; background-color: rgba(0, 0, 0, 0.1); padding-left: 0; max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+        .sidebar-submenu.active { max-height: 300px; }
+        .menu-toggle { cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .menu-toggle::after { content: '▼'; font-size: 10px; transition: transform 0.3s; }
+        .menu-toggle.active::after { transform: rotate(180deg); }
+        .sidebar-submenu li a { display: block; padding: 10px 20px 10px 40px; color: rgba(255, 255, 255, 0.9); text-decoration: none; font-size: 14px; transition: background-color 0.3s; }
+        .sidebar-submenu li a:hover { background-color: rgba(255, 255, 255, 0.1); }
+        .sidebar-submenu li a.active { background-color: rgba(255, 255, 255, 0.15); }
+        .logout-btn { position: absolute; bottom: 20px; left: 20px; right: 20px; padding: 12px; background-color: rgba(255, 255, 255, 0.2); color: white; text-decoration: none; border-radius: 6px; text-align: center; font-weight: 600; transition: background-color 0.3s; }
+        .logout-btn:hover { background-color: rgba(255, 255, 255, 0.3); }
+        
+        .main-content { margin-left: 260px; flex: 1; padding: 30px; }
+        .content-header { margin-bottom: 30px; }
+        .content-header h1 { font-size: 32px; color: #333; margin-bottom: 10px; }
+        
+        .card { background: white; border-radius: 10px; padding: 25px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); }
+        .table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .table th, .table td { padding: 12px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+        .table th { background-color: #f8f9fa; font-weight: 600; color: #333; }
+        .table tr:hover { background-color: #f8f9fa; }
+        .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-block; }
+        .btn-view { background: #4caf50; color: white; }
+        .btn-delete { background: #f44336; color: white; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <!-- Admin Photo -->
+            <div class="admin-photo-container">
+                <img th:if="${admin != null and admin.imagePath != null and !admin.imagePath.isEmpty()}" 
+                     th:src="@{'/employee-images/' + ${admin.imagePath}}" 
+                     alt="Admin Photo" 
+                     class="admin-photo">
+                <div th:unless="${admin != null and admin.imagePath != null and !admin.imagePath.isEmpty()}" 
+                     class="admin-photo-placeholder">
+                    <span>👤</span>
+                </div>
+            </div>
+            <div class="admin-name" th:if="${admin != null and admin.username != null}" th:text="${admin.username}">Admin</div>
+            <h2>Admin Panel</h2>
+            <p>Dashboard</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="/admin/dashboard">Dashboard</a></li>
+            <li>
+                <a href="#" class="menu-toggle" onclick="toggleMenu(event, this)">Employees</a>
+                <ul class="sidebar-submenu active">
+                    <li><a href="/admin/employees" class="active">View Employees</a></li>
+                    <li><a href="/admin/add-employee-page">Add Employee</a></li>
+                </ul>
+            </li>
+            <li>
+                <a href="#" class="menu-toggle" onclick="toggleMenu(event, this)">Attendance</a>
+                <ul class="sidebar-submenu">
+                    <li><a href="/admin/attendance/mark">Mark Attendance</a></li>
+                    <li><a href="/admin/attendance/view">View Attendance</a></li>
+                </ul>
+            </li>
+            <li>
+                <a href="/admin/wages/calculate">Calculate Wages</a>
+            </li>
+        </ul>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+    
+    <div class="main-content">
+        <div class="content-header">
+            <h1>View Employees</h1>
+        </div>
+        
+        <div class="card">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Photo</th>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Base Salary</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="emp : ${employees}">
+                        <td style="text-align: center;">
+                            <img th:if="${emp.imagePath != null and !emp.imagePath.isEmpty()}" 
+                                 th:src="@{'/employee-images/' + ${emp.imagePath}}" 
+                                 alt="Employee Photo" 
+                                 style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #667eea;">
+                            <div th:unless="${emp.imagePath != null and !emp.imagePath.isEmpty()}" 
+                                 style="width: 50px; height: 50px; border-radius: 50%; background: #f0f0f0; display: flex; align-items: center; justify-content: center; margin: 0 auto; border: 2px solid #ddd;">
+                                <span style="font-size: 20px;">👤</span>
+                            </div>
+                        </td>
+                        <td th:text="${emp.id}"></td>
+                        <td th:text="${emp.name}"></td>
+                        <td th:text="${emp.email}"></td>
+                        <td th:text="${emp.department != null ? emp.department : '-'}"></td>
+                        <td th:text="${emp.baseSalary != null ? '$' + #numbers.formatDecimal(emp.baseSalary, 1, 2) : '-'}"></td>
+                        <td>
+                            <a th:href="@{'/admin/view/' + ${emp.id}}" class="btn btn-view">View</a>
+                            <a th:href="@{'/admin/delete/' + ${emp.id}}" class="btn btn-delete" onclick="return confirm('Delete this employee?')">Delete</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${employees.isEmpty()}">
+                        <td colspan="7" style="text-align: center; padding: 20px; color: #999;">No employees found.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        function toggleMenu(event, element) {
+            event.preventDefault();
+            const submenu = element.nextElementSibling;
+            if (submenu) {
+                element.classList.toggle('active');
+                submenu.classList.toggle('active');
+            }
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname;
+            document.querySelectorAll('.sidebar-menu a').forEach(link => {
+                const linkPath = link.getAttribute('href');
+                if (linkPath && linkPath !== '#' && currentPath.startsWith(linkPath)) {
+                    link.classList.add('active');
+                    const parentToggle = link.closest('.sidebar-submenu')?.previousElementSibling;
+                    if (parentToggle && parentToggle.classList.contains('menu-toggle')) {
+                        parentToggle.classList.add('active');
+                        link.closest('.sidebar-submenu').classList.add('active');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+

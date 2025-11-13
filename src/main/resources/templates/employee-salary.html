@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salary Details</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .salary-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            max-width: 700px;
+            width: 100%;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .salary-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .salary-header h2 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .salary-header .employee-name {
+            font-size: 20px;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+
+        .salary-body {
+            padding: 40px;
+        }
+
+        .salary-section {
+            margin-bottom: 30px;
+        }
+
+        .salary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 18px 0;
+            border-bottom: 1px solid #e0e0e0;
+            align-items: center;
+        }
+
+        .salary-row:last-child {
+            border-bottom: none;
+        }
+
+        .salary-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 15px;
+        }
+
+        .salary-value {
+            color: #333;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .salary-value.amount {
+            color: #667eea;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .net-salary-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .net-salary-box .label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .net-salary-box .amount {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .pay-date-info {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid #e0e0e0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .pay-date-info strong {
+            color: #667eea;
+        }
+
+        .qr-code-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #e0e0e0;
+            text-align: center;
+        }
+
+        .qr-code-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .qr-code-section img {
+            border: 3px solid #e0e0e0;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+            max-width: 200px;
+            width: 100%;
+            margin: 15px auto;
+            display: block;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .back-link a:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        @media (max-width: 480px) {
+            .salary-container {
+                border-radius: 0;
+                margin: 0;
+            }
+
+            .salary-body {
+                padding: 25px;
+            }
+
+            .salary-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="salary-container" th:if="${payroll}">
+        <div class="salary-header">
+            <h2>Salary Details</h2>
+            <div class="employee-name" th:text="${payroll.employee.name}"></div>
+        </div>
+
+        <div class="salary-body">
+            <div class="salary-section">
+                <div class="salary-row">
+                    <span class="salary-label">Employee ID</span>
+                    <span class="salary-value" th:text="${payroll.employee.id}"></span>
+                </div>
+                
+                <div class="salary-row" th:if="${payroll.employee.email}">
+                    <span class="salary-label">Email</span>
+                    <span class="salary-value" th:text="${payroll.employee.email}"></span>
+                </div>
+                
+                <div class="salary-row" th:if="${payroll.employee.department}">
+                    <span class="salary-label">Department</span>
+                    <span class="salary-value" th:text="${payroll.employee.department}"></span>
+                </div>
+                
+                <div class="salary-row" style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #e0e0e0;">
+                    <span class="salary-label">Basic Salary</span>
+                    <span class="salary-value amount">$<span th:text="${#numbers.formatDecimal(payroll.basicSalary, 1, 2)}"></span></span>
+                </div>
+
+                <div class="salary-row" th:if="${payroll.allowances != null && payroll.allowances > 0}">
+                    <span class="salary-label">Allowances</span>
+                    <span class="salary-value amount" style="color: #4caf50;">+$<span th:text="${#numbers.formatDecimal(payroll.allowances, 1, 2)}"></span></span>
+                </div>
+
+                <div class="salary-row" th:if="${payroll.deductions != null && payroll.deductions > 0}">
+                    <span class="salary-label">Total Deductions</span>
+                    <span class="salary-value amount" style="color: #f44336;">-$<span th:text="${#numbers.formatDecimal(payroll.deductions, 1, 2)}"></span></span>
+                    <div style="font-size: 12px; color: #666; margin-top: 5px;">
+                        (Includes Tax 18% and attendance deductions)
+                    </div>
+                </div>
+                <div class="salary-row" th:if="${payroll.employee.baseSalary != null && payroll.employee.baseSalary > 0}">
+                    <span class="salary-label">Tax (18%)</span>
+                    <span class="salary-value amount" style="color: #e65100;">-$<span th:text="${#numbers.formatDecimal(payroll.employee.baseSalary * 0.18, 1, 2)}"></span></span>
+                    <div style="font-size: 12px; color: #666; margin-top: 5px;">
+                        18% of Base Salary
+                    </div>
+                </div>
+            </div>
+
+            <div class="net-salary-box">
+                <div class="label">Net Salary</div>
+                <div class="amount">$<span th:text="${#numbers.formatDecimal(payroll.netSalary, 1, 2)}"></span></div>
+            </div>
+
+            <div class="pay-date-info" th:if="${payroll.payDate}">
+                Pay Date: <strong th:text="${payroll.payDate}"></strong>
+            </div>
+
+            <div class="qr-code-section" th:if="${payroll.qrCodePath}">
+                <h3>Payroll QR Code</h3>
+                <img th:src="@{'/qrcodes/' + ${qrCodeFileName}}" alt="QR Code" th:if="${qrCodeFileName}"/>
+                <img th:src="@{'/qrcodes/' + ${#strings.substringAfterLast(payroll.qrCodePath, '/')}}" alt="QR Code" th:unless="${qrCodeFileName}"/>
+            </div>
+
+            <div class="back-link">
+                <a th:href="@{'/employee-payroll/dashboard'}">← Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

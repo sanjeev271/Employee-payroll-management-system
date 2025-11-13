@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard - Payroll System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .employee-sidebar-photo-container {
+            margin-bottom: 15px;
+        }
+
+        .employee-sidebar-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            margin: 0 auto;
+            display: block;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .employee-sidebar-photo-placeholder {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            border: 3px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .employee-sidebar-photo-placeholder span {
+            font-size: 48px;
+            color: white;
+            opacity: 0.9;
+        }
+
+        .employee-sidebar-name {
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 8px;
+            opacity: 0.95;
+        }
+
+        .sidebar-header h2 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu > li > a {
+            display: block;
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            transition: background-color 0.3s;
+            font-weight: 500;
+        }
+
+        .sidebar-menu > li > a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-menu > li > a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+        }
+
+        .logout-btn-sidebar {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            padding: 12px;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .logout-btn-sidebar:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 30px;
+        }
+
+        .dashboard-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .dashboard-header h2 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .dashboard-header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .dashboard-content {
+            padding: 40px;
+        }
+
+        .employee-info {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .employee-info h3 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .employee-photo-container {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .employee-photo {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #667eea;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+            margin: 0 auto;
+            display: block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .employee-photo-placeholder {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            border: 5px solid #667eea;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .employee-photo-placeholder span {
+            font-size: 72px;
+            color: white;
+            opacity: 0.9;
+        }
+
+        .employee-info p {
+            margin: 12px 0;
+            color: #555;
+            font-size: 15px;
+        }
+
+        .employee-info strong {
+            color: #667eea;
+            font-weight: 600;
+            display: inline-block;
+            min-width: 120px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .generate-payroll-section {
+            text-align: center;
+            margin: 40px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .qr-container {
+            margin-top: 40px;
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .qr-container h3 {
+            color: #333;
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        .qr-container p {
+            color: #666;
+            margin: 10px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .qr-container img {
+            border: 3px solid white;
+            padding: 15px;
+            background-color: white;
+            border-radius: 12px;
+            margin: 20px auto;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: block;
+            max-width: 300px;
+            width: 100%;
+        }
+
+        .qr-container a {
+            display: inline-block;
+            margin-top: 20px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 10px 20px;
+            background: white;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .qr-container a:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .error-message {
+            background-color: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #c33;
+            font-size: 14px;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border-left: 4px solid #28a745;
+            font-weight: 500;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .update-profile-section {
+            margin: 40px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+        }
+
+        .update-profile-section h3 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .profile-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background-color: white;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group small {
+            display: block;
+            color: #666;
+            font-size: 12px;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .update-profile-btn {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+            margin-top: 10px;
+        }
+
+        .update-profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.5);
+        }
+
+        .update-profile-btn:active {
+            transform: translateY(0);
+        }
+
+        .view-salary-btn:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .view-salary-btn:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                border-radius: 0;
+                margin: 0;
+            }
+
+            .dashboard-header,
+            .dashboard-content {
+                padding: 20px;
+            }
+
+            .logout-btn {
+                position: static;
+                margin-top: 15px;
+                display: block;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .employee-photo,
+            .employee-photo-placeholder {
+                width: 150px;
+                height: 150px;
+            }
+
+            .employee-photo-placeholder span {
+                font-size: 60px;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        .attendance-section {
+            margin: 40px 0;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        .attendance-section h3 {
+            color: #333;
+            font-size: 22px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .attendance-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .attendance-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .attendance-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 14px;
+        }
+
+        .attendance-table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .attendance-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-present {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-absent {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .status-late {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .status-half_day {
+            background: #fff9c4;
+            color: #f57f17;
+        }
+
+        .no-attendance {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <!-- Employee Photo -->
+            <div class="employee-sidebar-photo-container">
+                <img th:if="${employee != null and employee.imagePath != null and !employee.imagePath.isEmpty()}" 
+                     th:src="@{'/employee-images/' + ${employee.imagePath}}" 
+                     alt="Employee Photo" 
+                     class="employee-sidebar-photo">
+                <div th:unless="${employee != null and employee.imagePath != null and !employee.imagePath.isEmpty()}" 
+                     class="employee-sidebar-photo-placeholder">
+                    <span>👤</span>
+                </div>
+            </div>
+            <div class="employee-sidebar-name" th:if="${employee != null and employee.name != null}" th:text="${employee.name}">Employee</div>
+            <h2>Employee Portal</h2>
+            <p>Dashboard</p>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li>
+                <a href="/employee-payroll/dashboard" class="active">
+                    📊 Dashboard
+                </a>
+            </li>
+            
+            <li>
+                <a href="/employee-payroll/dashboard#attendance">
+                    📅 Attendance
+                </a>
+            </li>
+            
+            <li>
+                <a href="/employee-payroll/dashboard#payroll">
+                    💰 Payroll
+                </a>
+            </li>
+            
+            <li>
+                <a href="/employee-payroll/dashboard#profile">
+                    👤 Profile
+                </a>
+            </li>
+        </ul>
+        
+        <a href="/logout" class="logout-btn-sidebar">Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="dashboard-container">
+            <div class="dashboard-header">
+                <h2>Employee Dashboard</h2>
+                <p>Your payroll and salary information</p>
+            </div>
+
+            <div class="dashboard-content">
+            <div class="success-message" th:if="${successMessage}" th:text="${successMessage}"></div>
+            
+            <div class="employee-info" th:if="${employee}">
+                <!-- Employee Photo -->
+                <div class="employee-photo-container">
+                    <img th:if="${employee.imagePath != null and !employee.imagePath.isEmpty()}" 
+                         th:src="@{'/employee-images/' + ${employee.imagePath}}" 
+                         alt="Employee Photo" 
+                         class="employee-photo">
+                    <div th:unless="${employee.imagePath != null and !employee.imagePath.isEmpty()}" 
+                         class="employee-photo-placeholder">
+                        <span>👤</span>
+                    </div>
+                </div>
+                <h3>Welcome, <span th:text="${employee.name}"></span>!</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <strong>Email:</strong>
+                        <span th:text="${employee.email}"></span>
+                    </div>
+                    <div class="info-item" th:if="${employee.department}">
+                        <strong>Department:</strong>
+                        <span th:text="${employee.department}"></span>
+                    </div>
+                    <div class="info-item" th:if="${employee.baseSalary}">
+                        <strong>Base Salary:</strong>
+                        $<span th:text="${#numbers.formatDecimal(employee.baseSalary, 1, 2)}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Salary & Attendance Deduction Info -->
+            <div class="employee-info" th:if="${wageCalculation}" style="margin-top: 20px; border-left-color: #4caf50;">
+                <h3 style="color: #333; margin-bottom: 15px;">Current Month Salary Breakdown</h3>
+                <div class="info-grid">
+                    <div class="info-item" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);">
+                        <strong>Base Salary:</strong>
+                        <span style="color: #2e7d32; font-weight: 700;">$<span th:text="${#numbers.formatDecimal(wageCalculation.baseSalary, 1, 2)}"></span></span>
+                    </div>
+                    <div class="info-item" th:if="${wageCalculation.absentDays > 0 or wageCalculation.halfDays > 0}" 
+                         style="background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);">
+                        <strong>Absent Days:</strong>
+                        <span style="color: #c62828; font-weight: 700;" th:text="${wageCalculation.absentDays + ' full days'}"></span>
+                        <span th:if="${wageCalculation.halfDays > 0}" th:text="', ' + ${wageCalculation.halfDays} + ' half days'"></span>
+                    </div>
+                    <div class="info-item" th:if="${wageCalculation.totalDeduction > 0}" 
+                         style="background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);">
+                        <strong>Attendance Deduction ($5/day):</strong>
+                        <span style="color: #e65100; font-weight: 700;">-$<span th:text="${#numbers.formatDecimal(wageCalculation.totalDeduction, 1, 2)}"></span></span>
+                    </div>
+                    <div class="info-item" style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border: 2px solid #2196f3;">
+                        <strong>Final Salary (After Deductions):</strong>
+                        <span style="color: #1565c0; font-weight: 700; font-size: 18px;">$<span th:text="${#numbers.formatDecimal(wageCalculation.finalWage, 1, 2)}"></span></span>
+                    </div>
+                </div>
+                <div style="margin-top: 15px; padding: 10px; background: rgba(102, 126, 234, 0.1); border-radius: 6px; font-size: 13px; color: #555;">
+                    <strong>Period:</strong> <span th:text="${#temporals.format(wageCalculation.startDate, 'MMM dd')} + ' - ' + ${#temporals.format(wageCalculation.endDate, 'MMM dd, yyyy')}"></span>
+                </div>
+            </div>
+
+            <!-- Payroll Information -->
+            <div class="employee-info" th:if="${payroll}" id="payroll" style="margin-top: 20px; border-left-color: #2196f3;">
+                <h3 style="color: #333; margin-bottom: 15px;">Payroll Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <strong>Basic Salary:</strong>
+                        $<span th:text="${#numbers.formatDecimal(payroll.basicSalary, 1, 2)}"></span>
+                    </div>
+                    <div class="info-item" th:if="${payroll.allowances != null and payroll.allowances > 0}">
+                        <strong>Allowances:</strong>
+                        <span style="color: #4caf50;">+$<span th:text="${#numbers.formatDecimal(payroll.allowances, 1, 2)}"></span></span>
+                    </div>
+                    <div class="info-item" th:if="${employee.baseSalary != null and employee.baseSalary > 0}" 
+                         style="background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);">
+                        <strong>Tax (18%):</strong>
+                        <span style="color: #e65100; font-weight: 600;">-$<span th:text="${#numbers.formatDecimal(employee.baseSalary * 0.18, 1, 2)}"></span></span>
+                        <small style="display: block; color: #666; margin-top: 5px; font-size: 11px;">
+                            18% of Base Salary
+                        </small>
+                    </div>
+                    <div class="info-item" th:if="${payroll.deductions != null and payroll.deductions > 0}">
+                        <strong>Total Deductions:</strong>
+                        <span style="color: #f44336;">-$<span th:text="${#numbers.formatDecimal(payroll.deductions, 1, 2)}"></span></span>
+                        <small style="display: block; color: #666; margin-top: 5px;">
+                            Includes Tax (18%) and attendance deductions
+                        </small>
+                    </div>
+                    <div class="info-item" style="background: linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%); border: 2px solid #03a9f4;">
+                        <strong>Net Salary:</strong>
+                        <span style="color: #0277bd; font-weight: 700; font-size: 18px;">$<span th:text="${#numbers.formatDecimal(payroll.netSalary, 1, 2)}"></span></span>
+                    </div>
+                </div>
+                <div style="margin-top: 15px; padding: 10px; background: rgba(33, 150, 243, 0.1); border-radius: 6px; font-size: 13px; color: #555;">
+                    <strong>Pay Date:</strong> <span th:text="${payroll.payDate != null ? #temporals.format(payroll.payDate, 'MMMM dd, yyyy') : 'Not set'}"></span>
+                </div>
+            </div>
+
+            <!-- Attendance Records -->
+            <div class="attendance-section" th:if="${employee}" id="attendance">
+                <h3>📅 My Attendance Records</h3>
+                <div style="overflow-x: auto;">
+                    <table class="attendance-table" th:if="${attendanceRecords != null and !attendanceRecords.isEmpty()}">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Check In</th>
+                                <th>Check Out</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="attendance : ${attendanceRecords}">
+                                <td>
+                                    <strong th:text="${#temporals.format(attendance.date, 'MMM dd, yyyy')}"></strong>
+                                    <div style="font-size: 12px; color: #666; margin-top: 3px;" 
+                                         th:text="${#temporals.format(attendance.date, 'EEEE')}"></div>
+                                </td>
+                                <td>
+                                    <span th:if="${attendance.checkIn != null}" 
+                                          th:text="${#temporals.format(attendance.checkIn, 'HH:mm')}"></span>
+                                    <span th:unless="${attendance.checkIn != null}" style="color: #999;">-</span>
+                                </td>
+                                <td>
+                                    <span th:if="${attendance.checkOut != null}" 
+                                          th:text="${#temporals.format(attendance.checkOut, 'HH:mm')}"></span>
+                                    <span th:unless="${attendance.checkOut != null}" style="color: #999;">-</span>
+                                </td>
+                                <td>
+                                    <span th:if="${attendance.status == 'PRESENT'}" 
+                                          class="status-badge status-present" th:text="${attendance.status}"></span>
+                                    <span th:if="${attendance.status == 'ABSENT'}" 
+                                          class="status-badge status-absent" th:text="${attendance.status}"></span>
+                                    <span th:if="${attendance.status == 'LATE'}" 
+                                          class="status-badge status-late" th:text="${attendance.status}"></span>
+                                    <span th:if="${attendance.status == 'HALF_DAY'}" 
+                                          class="status-badge status-half_day" th:text="HALF DAY"></span>
+                                    <span th:if="${attendance.status != 'PRESENT' and attendance.status != 'ABSENT' and attendance.status != 'LATE' and attendance.status != 'HALF_DAY'}" 
+                                          class="status-badge" 
+                                          style="background: #f0f0f0; color: #666;" 
+                                          th:text="${attendance.status}"></span>
+                                </td>
+                                <td>
+                                    <span th:if="${attendance.remarks != null and !attendance.remarks.isEmpty()}" 
+                                          th:text="${attendance.remarks}" 
+                                          style="font-size: 13px; color: #555;"></span>
+                                    <span th:unless="${attendance.remarks != null and !attendance.remarks.isEmpty()}" 
+                                          style="color: #999;">-</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="no-attendance" th:if="${attendanceRecords == null or attendanceRecords.isEmpty()}">
+                        <p style="font-size: 16px; margin-bottom: 10px;">📋 No attendance records found</p>
+                        <p style="font-size: 14px;">Your attendance records will appear here once they are marked by the admin.</p>
+                    </div>
+                </div>
+                <div style="margin-top: 15px; padding: 10px; background: rgba(102, 126, 234, 0.1); border-radius: 6px; font-size: 13px; color: #555; text-align: center;">
+                    <strong>Showing last 30 attendance records</strong>
+                </div>
+            </div>
+
+            <div class="update-profile-section" th:if="${employee}" id="profile">
+                <h3>Update Profile</h3>
+                <form th:action="@{/employee-payroll/update-profile}" method="post" id="profileForm">
+                    <div class="profile-form">
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+                            <input type="email" id="email" name="email" th:value="${employee.email}" required>
+                            <small>Update your email address</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password">New Password</label>
+                            <input type="password" id="password" name="password" placeholder="Leave empty to keep current password">
+                            <small>Only enter if you want to change your password</small>
+                        </div>
+                    </div>
+                    <button type="submit" class="update-profile-btn">💾 Update Profile</button>
+                </form>
+            </div>
+
+            <div class="generate-payroll-section">
+                <form th:action="@{'/employee-payroll/generate-payroll/' + ${employee.id}}" method="post" id="payrollForm">
+                    <button type="submit" class="generate-btn">
+                        📄 Generate Payroll
+                    </button>
+                </form>
+            </div>
+
+            <div class="qr-container" th:if="${qrCodePath}" id="qrContainer">
+                <h3>Your Payroll QR Code</h3>
+                <p><strong>📱 Scan with any QR code scanner to view salary details offline!</strong></p>
+                <p style="color: #666; font-size: 14px; margin: 10px 0;">
+                    The QR code contains all your salary information embedded in it. 
+                    You can scan it with your mobile camera or any QR scanner app - no internet connection needed!
+                </p>
+                <img th:src="@{'/qrcodes/' + ${qrCodeFileName}}" alt="Payroll QR Code"/>
+                <div style="margin-top: 25px;">
+                    <a th:href="@{'/employee-payroll/view-salary/' + ${employee.id}}" 
+                       class="view-salary-btn" 
+                       style="display: inline-block; 
+                              color: #667eea; 
+                              text-decoration: none; 
+                              font-weight: 600; 
+                              padding: 12px 30px; 
+                              background: white; 
+                              border: 2px solid #667eea; 
+                              border-radius: 8px; 
+                              transition: all 0.3s ease;
+                              font-size: 15px;">
+                        View Full Salary Details (Web)
+                    </a>
+                </div>
+            </div>
+
+            <div class="error-message" th:if="${error}" th:text="${error}"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Smooth scroll for anchor links
+        document.querySelectorAll('.sidebar-menu a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Form submission animation
+        const payrollForm = document.getElementById('payrollForm');
+        if (payrollForm) {
+            payrollForm.addEventListener('submit', function(e) {
+                const button = this.querySelector('.generate-btn');
+                button.textContent = 'Generating...';
+                button.style.opacity = '0.7';
+                button.disabled = true;
+            });
+        }
+
+        // Profile update form submission
+        const profileForm = document.getElementById('profileForm');
+        if (profileForm) {
+            profileForm.addEventListener('submit', function(e) {
+                const button = this.querySelector('.update-profile-btn');
+                button.textContent = 'Updating...';
+                button.style.opacity = '0.7';
+                button.disabled = true;
+            });
+        }
+    </script>
+</body>
+</html>

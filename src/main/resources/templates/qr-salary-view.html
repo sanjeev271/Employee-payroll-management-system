@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salary Details</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .salary-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .header h2 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .header .employee-name {
+            color: #667eea;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .salary-details {
+            margin-top: 20px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #666;
+            font-weight: 500;
+            font-size: 15px;
+        }
+
+        .detail-value {
+            color: #333;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .detail-value.amount {
+            color: #667eea;
+            font-size: 16px;
+        }
+
+        .net-salary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .net-salary .label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .net-salary .amount {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .pay-date {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #f0f0f0;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="salary-card" th:if="${payroll}">
+        <div class="header">
+            <h2>Salary Details</h2>
+            <div class="employee-name" th:text="${payroll.employee.name}"></div>
+        </div>
+
+        <div class="salary-details">
+            <div class="detail-item">
+                <span class="detail-label">Employee ID</span>
+                <span class="detail-value" th:text="${payroll.employee.id}"></span>
+            </div>
+
+            <div class="detail-item" th:if="${payroll.employee.email}">
+                <span class="detail-label">Email</span>
+                <span class="detail-value" th:text="${payroll.employee.email}"></span>
+            </div>
+
+            <div class="detail-item" th:if="${payroll.employee.department}">
+                <span class="detail-label">Department</span>
+                <span class="detail-value" th:text="${payroll.employee.department}"></span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Basic Salary</span>
+                <span class="detail-value amount">$<span th:text="${#numbers.formatDecimal(payroll.basicSalary, 1, 2)}"></span></span>
+            </div>
+
+            <div class="detail-item" th:if="${payroll.allowances != null && payroll.allowances > 0}">
+                <span class="detail-label">Allowances</span>
+                <span class="detail-value amount">+$<span th:text="${#numbers.formatDecimal(payroll.allowances, 1, 2)}"></span></span>
+            </div>
+
+            <div class="detail-item" th:if="${payroll.employee.baseSalary != null && payroll.employee.baseSalary > 0}">
+                <span class="detail-label">Tax (18%)</span>
+                <span class="detail-value amount" style="color: #e65100;">-$<span th:text="${#numbers.formatDecimal(payroll.employee.baseSalary * 0.18, 1, 2)}"></span></span>
+                <div style="font-size: 11px; color: #666; margin-top: 3px;">18% of Base Salary</div>
+            </div>
+            <div class="detail-item" th:if="${payroll.deductions != null && payroll.deductions > 0}">
+                <span class="detail-label">Total Deductions</span>
+                <span class="detail-value amount" style="color: #f44336;">-$<span th:text="${#numbers.formatDecimal(payroll.deductions, 1, 2)}"></span></span>
+                <div style="font-size: 11px; color: #666; margin-top: 3px;">Includes Tax (18%) and attendance deductions</div>
+            </div>
+        </div>
+
+        <div class="net-salary">
+            <div class="label">Net Salary</div>
+            <div class="amount">$<span th:text="${#numbers.formatDecimal(payroll.netSalary, 1, 2)}"></span></div>
+        </div>
+
+        <div class="pay-date" th:if="${payroll.payDate}">
+            Pay Date: <strong th:text="${payroll.payDate}"></strong>
+        </div>
+    </div>
+</body>
+</html>
+
